@@ -1,6 +1,6 @@
 # Backend de usuarios — Kaiju
 
-API REST en Java y Spring Boot que gestiona **usuarios, roles y autenticación con JWT**. Se construyó tomando como base el código del backend desarrollado previamente por el equipo en Fullstack II (proyecto *Sonido Vivo*). Para no alterar el repositorio original de aquella asignatura, se exportó una copia limpia del código base y se inicializó en este repositorio independiente desde cero (motivo por el cual el historial de commits comienza a partir de la adaptación para **Kaiju** ).
+API REST en Java y Spring Boot que gestiona **usuarios, roles y autenticación con JWT**. Se construyó tomando como base el código del backend desarrollado previamente por el equipo en Fullstack II (proyecto *Sonido Vivo*). Para no alterar el repositorio original de aquella asignatura, se exportó una copia limpia del código base y se inicializó en este repositorio independiente desde cero (motivo por el cual el historial de commits comienza a partir de la adaptación para **Kaiju**).
 
 - Repositorio de la app Kaiju: **https://github.com/benjav892/kaiju-inventario-app.git**
 
@@ -65,19 +65,137 @@ Se envía el token en el encabezado `Authorization: Bearer <token>`. Sin token r
 ## Organización del proyecto
 
 ```
-src/main/java/cl/duoc/kaijuapp_backend/
-├── KaijuAppBackendApplication.java
-├── auth/
-│   ├── config/       # SecurityConfig, OpenApiConfig, GlobalExceptionHandler, DataSeeder
-│   ├── controller/   # AuthController, UsuarioController
-│   ├── dto/          # LoginRequest, RegistroRequest, UsuarioCreateRequest, UsuarioUpdateRequest, AuthResponse, UsuarioResponse
-│   ├── security/     # JwtService, JwtAuthenticationFilter
-│   └── service/      # AuthService, UsuarioService
-├── model/            # Entidades: Usuario, Rol
-└── repository/       # UsuarioRepository, RolRepository
-src/main/resources/
-├── application.properties
-└── db/migration/     # V1 tabla rol, V2 tabla usuario, V3 roles, V4 rol Encargado de inventario
+kaiju-inventario-app-backend/
+├─ .mvn/
+│  └─ wrapper/
+│     └─ maven-wrapper.properties
+├─ src/
+│  ├─ main/
+│  │  ├─ java/
+│  │  │  └─ cl/
+│  │  │     └─ duoc/
+│  │  │        └─ kaijuapp_backend/
+│  │  │           ├─ auth/
+│  │  │           │  ├─ config/
+│  │  │           │  │  ├─ DataSeeder.java
+│  │  │           │  │  ├─ GlobalExceptionHandler.java
+│  │  │           │  │  ├─ OpenApiConfig.java
+│  │  │           │  │  └─ SecurityConfig.java
+│  │  │           │  ├─ controller/
+│  │  │           │  │  ├─ AuthController.java
+│  │  │           │  │  └─ UsuarioController.java
+│  │  │           │  ├─ dto/
+│  │  │           │  │  ├─ AuthResponse.java
+│  │  │           │  │  ├─ LoginRequest.java
+│  │  │           │  │  ├─ RegistroRequest.java
+│  │  │           │  │  ├─ UsuarioCreateRequest.java
+│  │  │           │  │  ├─ UsuarioResponse.java
+│  │  │           │  │  └─ UsuarioUpdateRequest.java
+│  │  │           │  ├─ security/
+│  │  │           │  │  ├─ JwtAuthenticationFilter.java
+│  │  │           │  │  └─ JwtService.java
+│  │  │           │  └─ service/
+│  │  │           │     ├─ AuthService.java
+│  │  │           │     └─ UsuarioService.java
+│  │  │           ├─ model/
+│  │  │           │  ├─ Rol.java
+│  │  │           │  └─ Usuario.java
+│  │  │           ├─ repository/
+│  │  │           │  ├─ RolRepository.java
+│  │  │           │  └─ UsuarioRepository.java
+│  │  │           └─ KaijuAppBackendApplication.java
+│  │  └─ resources/
+│  │     ├─ db/
+│  │     │  └─ migration/
+│  │     │     ├─ V1__create_table_rol.sql
+│  │     │     ├─ V2__create_table_usuario.sql
+│  │     │     ├─ V3__insert_roles.sql
+│  │     │     └─ V4__insert_rol_encargado_inventario.sql
+│  │     └─ application.properties
+│  └─ test/
+│     └─ java/
+│        └─ cl/
+│           └─ duoc/
+│              └─ kaijuapp_backend/
+│                 └─ SonidovivoBackendApplicationTests.java
+├─ target/
+│  ├─ classes/
+│  │  ├─ cl/
+│  │  │  └─ duoc/
+│  │  │     └─ kaijuapp_backend/
+│  │  │        ├─ auth/
+│  │  │        │  ├─ config/
+│  │  │        │  │  ├─ DataSeeder.class
+│  │  │        │  │  ├─ GlobalExceptionHandler.class
+│  │  │        │  │  ├─ GlobalExceptionHandler$ErrorResponse.class
+│  │  │        │  │  ├─ OpenApiConfig.class
+│  │  │        │  │  └─ SecurityConfig.class
+│  │  │        │  ├─ controller/
+│  │  │        │  │  ├─ AuthController.class
+│  │  │        │  │  └─ UsuarioController.class
+│  │  │        │  ├─ dto/
+│  │  │        │  │  ├─ AuthResponse.class
+│  │  │        │  │  ├─ AuthResponse$AuthResponseBuilder.class
+│  │  │        │  │  ├─ LoginRequest.class
+│  │  │        │  │  ├─ RegistroRequest.class
+│  │  │        │  │  ├─ UsuarioCreateRequest.class
+│  │  │        │  │  ├─ UsuarioResponse.class
+│  │  │        │  │  ├─ UsuarioResponse$UsuarioResponseBuilder.class
+│  │  │        │  │  └─ UsuarioUpdateRequest.class
+│  │  │        │  ├─ security/
+│  │  │        │  │  ├─ JwtAuthenticationFilter.class
+│  │  │        │  │  └─ JwtService.class
+│  │  │        │  └─ service/
+│  │  │        │     ├─ AuthService.class
+│  │  │        │     └─ UsuarioService.class
+│  │  │        ├─ model/
+│  │  │        │  ├─ Rol.class
+│  │  │        │  ├─ Rol$RolBuilder.class
+│  │  │        │  ├─ Usuario.class
+│  │  │        │  └─ Usuario$UsuarioBuilder.class
+│  │  │        ├─ repository/
+│  │  │        │  ├─ RolRepository.class
+│  │  │        │  └─ UsuarioRepository.class
+│  │  │        └─ KaijuAppBackendApplication.class
+│  │  ├─ db/
+│  │  │  └─ migration/
+│  │  │     ├─ V1__create_table_rol.sql
+│  │  │     ├─ V2__create_table_usuario.sql
+│  │  │     ├─ V3__insert_roles.sql
+│  │  │     └─ V4__insert_rol_encargado_inventario.sql
+│  │  └─ application.properties
+│  ├─ generated-sources/
+│  │  └─ annotations/
+│  ├─ generated-test-sources/
+│  │  └─ test-annotations/
+│  ├─ maven-status/
+│  │  └─ maven-compiler-plugin/
+│  │     ├─ compile/
+│  │     │  └─ default-compile/
+│  │     │     ├─ createdFiles.lst
+│  │     │     └─ inputFiles.lst
+│  │     └─ testCompile/
+│  │        └─ default-testCompile/
+│  │           ├─ createdFiles.lst
+│  │           └─ inputFiles.lst
+│  └─ test-classes/
+│     └─ cl/
+│        └─ duoc/
+│           ├─ kaijuapp_backend/
+│           │  └─ KaijuAppBackendApplicationTests.class
+│           └─ sonidovivo_backend/
+│              └─ SonidovivoBackendApplicationTests.class
+├─ .env
+├─ .env.example
+├─ .gitattributes
+├─ .gitignore
+├─ compose.yaml
+├─ init-db.sql
+├─ mvnw
+├─ mvnw.cmd
+├─ pom.xml
+└─ README.md
+
 ```
 
 ## Base de datos
@@ -133,6 +251,7 @@ La configuración sale del archivo `.env` (que no se sube a GitHub; el repositor
 
 El backend corre en una instancia **AWS EC2** (Ubuntu). No se mantiene encendida todo el tiempo para evitar costos, y su IP pública puede cambiar cada vez que se inicia. La app Kaiju se conecta con `http://<IP-PÚBLICA>:8080/api/`.
 
+## Consumo desde la app móvil
 
 La app (Kotlin y Jetpack Compose) consume este backend con Retrofit:
 - **Inicio de sesión** contra `POST /api/v1/auth/login`; el rol que devuelve define lo que ve cada perfil.
