@@ -197,7 +197,46 @@ kaiju-inventario-app-backend/
 └─ README.md
 
 ```
+## Flujo de Autenticación JWT y Autorización
 
+```mermaid
+sequenceDiagram
+    autonumber
+    actor App as App Android (Kaiju)
+    participant Sec as SecurityConfig / JwtFilter
+    participant Auth as AuthController / Service
+    participant UserCtrl as UsuarioController
+    participant DB as MySQL (EC2)
+
+    rect rgb(240, 248, 255)
+        note right of App: 1. Inicio de sesión (POST /api/v1/auth/login)
+        App->>Auth: POST /api/v1/auth/login {email, password}
+        Auth->>DB: Buscar usuario por email + rol
+        DB-->>Auth: Usuario (hash BCrypt) + Rol
+        Auth->>Auth: Verificar contraseña con BCrypt
+        alt Credenciales inválidas
+            Auth-->>App: 401 Unauthorized ("Credenciales inválidas")
+        else Credenciales válidas
+            Auth-->>App: 200 OK {accessToken (JWT), usuario, rol}
+        end
+    end
+
+    rect rgb(245, 255, 245)
+        note right of App: 2. Operación protegida (GET /api/v1/usuarios)
+        App->>Sec: GET /api/v1/usuarios + Header Authorization: Bearer <token>
+        Sec->>Sec: Validar firma HS256, issuer, audience y expiración
+        alt Token ausente, inválido o expirado
+            Sec-->>App: 401 Unauthorized
+        else Token válido sin rol Administrador
+            Sec-->>App: 403 Forbidden (Permisos insuficientes)
+        else Token válido con ROLE_ADMINISTRADOR
+            Sec->>UserCtrl: Solicitud autorizada
+            UserCtrl->>DB: SELECT * FROM usuario
+            DB-->>UserCtrl: Lista de usuarios
+            UserCtrl-->>App: 200 OK [UsuarioResponse]
+        end
+    end
+```
 ## Base de datos
 
 MySQL, con las tablas `rol` y `usuario`, creadas por las migraciones de Flyway al arrancar el backend. Los usuarios de prueba (contraseñas guardadas con hash BCrypt) los crea `DataSeeder` si no existen:
@@ -249,7 +288,10 @@ La configuración sale del archivo `.env` (que no se sube a GitHub; el repositor
 
 ## Despliegue
 
-El backend corre en una instancia **AWS EC2** (Ubuntu). No se mantiene encendida todo el tiempo para evitar costos, y su IP pública puede cambiar cada vez que se inicia. La app Kaiju se conecta con `http://<IP-PÚBLICA>:8080/api/`.
+El backend corre en una instancia **AWS EC2** (Ubuntu) asociada a una **Elastic IP** (`34.232.163.85`), por lo que mantiene una dirección fija entre reinicios de la máquina:
+
+- **URL base de la API (consumida por la app Android):** `http://34.232.163.85:8080/api/`
+- **Documentación interactiva (Swagger UI):** [http://34.232.163.85:8080/api/swagger-ui/index.html#/](http://34.232.163.85:8080/api/swagger-ui/index.html#/)
 
 ## Consumo desde la app móvil
 
