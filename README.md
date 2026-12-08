@@ -208,33 +208,29 @@ sequenceDiagram
     participant UserCtrl as UsuarioController
     participant DB as MySQL (EC2)
 
-    rect rgb(240, 248, 255)
-        Note right of App: 1. Inicio de sesión (POST /api/v1/auth/login)
-        App->>Auth: POST /api/v1/auth/login (email, password)
-        Auth->>DB: Buscar usuario por email y rol
-        DB-->>Auth: Usuario (hash BCrypt) y Rol
-        Auth->>Auth: Verificar contraseña con BCrypt
-        alt Credenciales inválidas
-            Auth-->>App: 401 Unauthorized (Credenciales inválidas)
-        else Credenciales válidas
-            Auth-->>App: 200 OK (accessToken JWT, usuario, rol)
-        end
+    Note right of App: 1. Inicio de sesión (POST /api/v1/auth/login)
+    App->>Auth: POST /api/v1/auth/login (email, password)
+    Auth->>DB: Buscar usuario por email y rol
+    DB-->>Auth: Usuario (hash BCrypt) y Rol
+    Auth->>Auth: Verificar contraseña con BCrypt
+    alt Credenciales inválidas
+        Auth-->>App: 401 Unauthorized (Credenciales inválidas)
+    else Credenciales válidas
+        Auth-->>App: 200 OK (accessToken JWT, usuario, rol)
     end
 
-    rect rgb(245, 255, 245)
-        Note right of App: 2. Operación protegida (GET /api/v1/usuarios)
-        App->>Sec: GET /api/v1/usuarios + Header Authorization Bearer token
-        Sec->>Sec: Validar firma HS256, issuer, audience y expiración
-        alt Token ausente, inválido o expirado
-            Sec-->>App: 401 Unauthorized
-        else Token válido sin rol Administrador
-            Sec-->>App: 403 Forbidden (Permisos insuficientes)
-        else Token válido con ROLE_ADMINISTRADOR
-            Sec->>UserCtrl: Solicitud autorizada
-            UserCtrl->>DB: SELECT * FROM usuario
-            DB-->>UserCtrl: Lista de usuarios
-            UserCtrl-->>App: 200 OK (Lista UsuarioResponse)
-        end
+    Note right of App: 2. Operación protegida (GET /api/v1/usuarios)
+    App->>Sec: GET /api/v1/usuarios + Header Authorization Bearer token
+    Sec->>Sec: Validar firma HS256, issuer, audience y expiración
+    alt Token ausente, inválido o expirado
+        Sec-->>App: 401 Unauthorized
+    else Token válido sin rol Administrador
+        Sec-->>App: 403 Forbidden (Permisos insuficientes)
+    else Token válido con ROLE_ADMINISTRADOR
+        Sec->>UserCtrl: Solicitud autorizada
+        UserCtrl->>DB: SELECT * FROM usuario
+        DB-->>UserCtrl: Lista de usuarios
+        UserCtrl-->>App: 200 OK (Lista UsuarioResponse)
     end
 ```
 ## Base de datos
