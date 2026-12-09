@@ -247,15 +247,47 @@ stateDiagram-v2
 ```
 ## Base de datos
 
+### Roles y usuarios de demostración
+
 MySQL, con las tablas `rol` y `usuario`, creadas por las migraciones de Flyway al arrancar el backend. Los usuarios de prueba (contraseñas guardadas con hash BCrypt) los crea `DataSeeder` si no existen:
 
-| Correo | Contraseña | Rol |
-|---|---|---|
-| `admin@duoc.cl` | `Admin1234` | Administrador |
-| `vendedor@duoc.cl` | `Vendedor1234` | Vendedor |
-| `cliente@gmail.com` | `Cliente1234` | Cliente |
+Al arrancar, `DataSeeder` crea tres cuentas de demostración si no existen. **Sus contraseñas no se
+publican en este repositorio: se definen en el archivo `.env`** (parte de `.env.example`, que solo
+trae valores genéricos).
+
+| Rol | Correo de demostración | Qué puede hacer |
+| --- | --- | --- |
+| Administrador | `admin@duoc.cl` | CRUD de usuarios (`/v1/usuarios`) y todo lo de los demás perfiles en la app |
+| Vendedor | `vendedor@duoc.cl` | Ver catálogo y registrar salidas por venta en la app |
+| Cliente | `cliente@gmail.com` | Rol inicial de `POST /v1/auth/register`; no puede gestionar usuarios |
+| Encargado de inventario | (se crea desde la app; rol agregado en la migración V4) | Registrar entradas, salidas y ajustes; ver alertas en la app |
 
 Son cuentas ficticias de demostración.
+
+### Diagrama entidad-relación
+ 
+```mermaid
+erDiagram
+    ROL ||--o{ USUARIO : "tiene"
+    ROL {
+        BIGINT id PK
+        VARCHAR nombre_rol UK
+        VARCHAR descripcion
+    }
+    USUARIO {
+        BIGINT id_usuario PK
+        VARCHAR nombre
+        VARCHAR apellido
+        VARCHAR password "hash BCrypt"
+        VARCHAR email UK
+        VARCHAR numero_telefono
+        TIMESTAMP fecha_registro
+        BIGINT id_rol FK
+    }
+```
+ 
+Un rol puede tener muchos usuarios; cada usuario tiene exactamente un rol (`usuario.id_rol` → `rol.id`).
+La contraseña nunca se guarda en texto plano: se almacena con hash BCrypt y la API jamás la devuelve.
 
 ## Variables de entorno
 
