@@ -233,6 +233,18 @@ sequenceDiagram
         UserCtrl-->>App: 200 OK (Lista UsuarioResponse)
     end
 ```
+### Ciclo de Estados de Sesión y Autenticación
+
+```mermaid
+stateDiagram-v2
+    [*] --> NoAutenticado : Inicio de la app
+    NoAutenticado --> Autenticando : Envía credenciales (POST /api/v1/auth/login)
+    Autenticando --> NoAutenticado : 401 Unauthorized (Credenciales inválidas)
+    Autenticando --> SesionActiva : 200 OK (Recibe accessToken JWT)
+    SesionActiva --> PeticionAutorizada : Token válido + rol permitido (200 OK)
+    SesionActiva --> AccesoDenegado : Token válido sin rol Administrador (403 Forbidden)
+    SesionActiva --> NoAutenticado : Token expirado (401) o cierre de sesión
+```
 ## Base de datos
 
 MySQL, con las tablas `rol` y `usuario`, creadas por las migraciones de Flyway al arrancar el backend. Los usuarios de prueba (contraseñas guardadas con hash BCrypt) los crea `DataSeeder` si no existen:
