@@ -1,6 +1,8 @@
 package cl.duoc.kaijuapp_backend.auth.config;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -10,7 +12,8 @@ import cl.duoc.kaijuapp_backend.model.Usuario;
 import cl.duoc.kaijuapp_backend.repository.RolRepository;
 import cl.duoc.kaijuapp_backend.repository.UsuarioRepository;
 
-// Cuentas ficticias de prueba para la demostración (se almacenan con hash BCrypt).
+// cuentas iniciales sembradas al arrancar si no existen (contraseñas definidas vía variables de entorno).
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
@@ -19,11 +22,20 @@ public class DataSeeder implements CommandLineRunner {
     private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${seed.admin.password:}")
+    private String adminPassword;
+
+    @Value("${seed.vendedor.password:}")
+    private String vendedorPassword;
+
+    @Value("${seed.cliente.password:}")
+    private String clientePassword;
+
     @Override
     public void run(String... args) {
-        crearSiNoExiste("Admin", "Kaiju", "admin@duoc.cl", "Admin1234", "+56911111111", "Administrador");
-        crearSiNoExiste("Vendedor", "Kaiju", "vendedor@duoc.cl", "Vendedor1234", "+56922222222", "Vendedor");
-        crearSiNoExiste("Cliente", "Kaiju", "cliente@gmail.com", "Cliente1234", "+56933333333", "Cliente");
+        crearSiNoExiste("Admin", "Kaiju", "admin@duoc.cl", adminPassword, "+56911111111", "Administrador");
+        crearSiNoExiste("Vendedor", "Kaiju", "vendedor@duoc.cl", vendedorPassword, "+56922222222", "Vendedor");
+        crearSiNoExiste("Cliente", "Kaiju", "cliente@gmail.com", clientePassword, "+56933333333", "Cliente");
     }
 
     private void crearSiNoExiste(String nombre, String apellido, String email,
@@ -31,6 +43,11 @@ public class DataSeeder implements CommandLineRunner {
         if (usuarioRepository.existsByEmail(email)) {
             return;
         }
+        if (passwordPlano == null || passwordPlano.isBlank()) {
+            log.warn("No se sembró el usuario {} porque falta configurar su variable de entorno de contraseña.", email);
+            return;
+        }
+
         Rol rol = rolRepository.findByNombreRol(nombreRol)
                 .orElseThrow(() -> new IllegalStateException("Falta el rol " + nombreRol + " en la BD"));
 
