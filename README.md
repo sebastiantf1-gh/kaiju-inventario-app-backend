@@ -199,6 +199,8 @@ kaiju-inventario-app-backend/
 ```
 ## Flujo de Autenticación JWT y Autorización
 
+La API es **stateless**: no guarda sesiones en el servidor. El usuario inicia sesión una vez, recibe un token JWT (firmado con HS256, con emisor, destinatario y expiración) y lo envía en cada solicitud con `Authorization: Bearer <token>`. `JwtAuthenticationFilter` lo valida y `SecurityConfig` decide si la ruta se permite.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -245,6 +247,18 @@ stateDiagram-v2
     SesionActiva --> AccesoDenegado : Token válido sin rol Administrador (403 Forbidden)
     SesionActiva --> NoAutenticado : Token expirado (401) o cierre de sesión
 ```
+
+### Qué responde la API ante un rechazo
+ 
+| Situación | Código | Quién lo genera |
+|---|---|---|
+| Login con correo o contraseña incorrectos | `401` | `AuthService` (`ResponseStatusException`) → `GlobalExceptionHandler` |
+| Ruta protegida sin token, con token inválido o vencido | `401` | `HttpStatusEntryPoint` configurado en `SecurityConfig` |
+| Token válido pero sin rol Administrador en `/api/v1/usuarios/**` | `403` | `SecurityConfig` (`hasRole("ADMINISTRADOR")`) |
+| Datos de entrada inválidos o JSON mal formado | `400` | `GlobalExceptionHandler` |
+ 
+Rutas públicas: `/api/v1/auth/login`, `/api/v1/auth/register`, Swagger y `/api/v3/api-docs`. Todo lo demás exige un token válido.
+
 ## Base de datos
 
 ### Roles y usuarios de demostración
