@@ -6,10 +6,10 @@ API REST en Java y Spring Boot que gestiona **usuarios, roles y autenticación c
 
 ### Enlaces del proyecto y entregables EFT
 
-- **Repositorio de la app móvil Kaiju:** `https://github.com/benjav892/kaiju-inventario-app`
-- **Documentación del proyecto (Google Drive):** `https://drive.google.com/drive/folders/13s2WA4ZzId82Q_gFcIXx0CrANyvlLMMP?usp=drive_link`
+- **Repositorio de la app móvil Kaiju:** **https://github.com/benjav892/kaiju-inventario-app**
+- **Documentación del proyecto (Google Drive):** **https://drive.google.com/drive/folders/13s2WA4ZzId82Q_gFcIXx0CrANyvlLMMP?usp=drive_link**
 - **Video de presentación EFT (MP4 directo):** `<ENLACE_DIRECTO_VIDEO_EFT>`
-- **Tablero de planificación (Trello):** `https://trello.com/b/aqed8e5i/kaiju-app`
+- **Tablero de planificación (Trello):** **https://trello.com/b/aqed8e5i/kaiju-app**
 
 ## Integrantes
 
